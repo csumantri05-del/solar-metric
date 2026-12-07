@@ -564,7 +564,7 @@ Pekerjaan instalasi: 1 tahun.</textarea></div>
   </div>
   <div class="in-btns">
     <button class="go" id="installBtn" hidden>Pasang di HP</button>
-    <a class="go alt" id="apkBtn" href="SolarMetric-BSB.apk" download hidden>Unduh APK</a>
+    <a class="go alt" id="apkBtn" href="https://github.com/csumantri05-del/solar-metric/releases/latest/download/SolarMetric-BSB.apk" rel="noopener" hidden>Unduh APK</a>
     <button class="later" onclick="hideInstall()">Nanti</button>
   </div>
 </div>
@@ -1916,9 +1916,8 @@ function hideInstall(){ $('installBanner').classList.remove('show'); try{localSt
       $('installMsg').innerHTML='Di Safari, ketuk <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambahkan ke Layar Utama</b>.';
       show();
     }
-    if(android && location.protocol.startsWith('http')){
-      fetch('SolarMetric-BSB.apk',{method:'HEAD'}).then(r=>{ if(r.ok){ $('apkBtn').hidden=false; show(); } }).catch(()=>{});
-    }
+    // APK selalu tersedia di halaman rilis GitHub (versi terbaru)
+    if(android && location.protocol.startsWith('http')){ $('apkBtn').hidden=false; show(); }
   });
   window.addEventListener('beforeinstallprompt',e=>{
     e.preventDefault(); deferredPrompt=e;

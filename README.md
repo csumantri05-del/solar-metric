@@ -31,6 +31,10 @@ Setiap update di cabang `main` juga otomatis menerbitkan web app ke:
 
 Aktifkan sekali: **Settings → Pages → Source: GitHub Actions**.
 
+### Link Netlify (tanpa nama akun di alamat)
+Repo ini punya `netlify.toml` yang menerbitkan folder `web/`. Hubungkan proyek Netlify ke repo ini
+(Project configuration → Build & deploy → Link repository), maka setiap update di `main` otomatis tayang.
+
 ## Aplikasi Windows
 Setiap build juga membuat aplikasi Windows 10/11 di halaman **Releases**:
 - Installer: `https://github.com/<username>/solar-metric/releases/latest/download/SolarMetric-BSB-Setup.exe`
