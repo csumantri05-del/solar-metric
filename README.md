@@ -21,6 +21,16 @@ Untuk iPhone, gunakan versi web (lihat Cara 2).
 
 Untuk mengubah tampilan/rumus, edit `web/index.html` lalu commit ke `main`.
 
+## Link aplikasi (web) – Android, Windows, iPhone
+Setiap update di cabang `main` juga otomatis menerbitkan web app ke:
+`https://csumantri05-del.github.io/solar-metric/`
+
+- **Android**: buka di Chrome → tombol **Pasang di HP** (atau **Unduh APK**).
+- **Windows**: buka di Chrome/Edge → tombol **Pasang di komputer** (atau ikon pasang di address bar).
+- **iPhone**: buka di Safari → Bagikan → **Tambahkan ke Layar Utama**.
+
+Aktifkan sekali: **Settings → Pages → Source: GitHub Actions**.
+
 ## Aplikasi Windows
 Setiap build juga membuat aplikasi Windows 10/11 di halaman **Releases**:
 - Installer: `https://github.com/<username>/solar-metric/releases/latest/download/SolarMetric-BSB-Setup.exe`
