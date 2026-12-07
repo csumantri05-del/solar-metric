@@ -56,6 +56,7 @@ Untuk penggunaan internal tim/klien, Web App (Tambahkan ke Layar Utama) sudah cu
 - Harga jual: margin keuntungan, PPN, keuntungan BSB (internal); BEP dihitung dari harga ke klien
 - Surat penawaran klien siap cetak (nomor, rincian harga jual, PPN, terbilang, termin, garansi, masa berlaku)
 - Simpan banyak proyek di perangkat
+- Jenis sistem On-Grid / Hybrid / Off-Grid (100% PLTS): hari otonomi, cadangan panel, MPPT, kecukupan energi tahun 1 & 25, biaya listrik per kWh, pembanding genset opsional
 - Import Excel (.xlsx/.csv) + template Excel (`web/Template_SolarMetric_BSB.xlsx`)
 - Cetak / simpan PDF laporan, bagikan ringkasan
 - Data tersimpan otomatis, berjalan offline
