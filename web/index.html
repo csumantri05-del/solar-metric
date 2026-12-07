@@ -1908,7 +1908,7 @@ function hideInstall(){ $('installBanner').classList.remove('show'); try{localSt
   document.addEventListener('DOMContentLoaded',()=>{
     if(desktop){
       $('installTitle').textContent='Pasang Solar Metric di komputer';
-      $('installMsg').textContent='Terbuka di jendela sendiri seperti aplikasi, ada ikon di desktop, dan tetap bisa dipakai tanpa internet.';
+      $('installMsg').hidden=true;
       $('installBtn').textContent='Pasang di komputer';
     }
     if(ios){
