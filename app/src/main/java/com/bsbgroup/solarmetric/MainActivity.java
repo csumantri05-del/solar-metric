@@ -172,10 +172,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // Jika sedang di tab Hasil, kembali ke tab Input dulu
+        // Pindah ke tab sebelumnya; keluar bila sudah di tab pertama (Hitung)
         webView.evaluateJavascript(
-                "(function(){var h=document.getElementById('pageHasil');" +
-                "if(h&&h.classList.contains('active')){go('input');return 'handled';}return 'exit';})()",
+                "(function(){return window.smBack?window.smBack():'exit';})()",
                 v -> { if (v != null && v.contains("exit")) MainActivity.super.onBackPressed(); });
     }
 }

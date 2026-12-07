@@ -40,8 +40,37 @@
   .strip strong{font-size:15px;color:var(--primary);font-weight:800}
   .strip div+div{border-left:1px solid var(--border)}
 
-  main{max-width:640px;margin:0 auto;padding:14px}
-  .page{display:none}
+  main{max-width:860px;margin:0 auto;padding:14px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px))}
+  .page-h{margin:4px 2px 14px}
+  .page-h h1{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.3px;text-wrap:balance}
+  .page-h p{font-size:13px;color:var(--muted);margin-top:2px}
+  .next-btn{margin-top:4px}
+  /* Kartu buka-tutup */
+  .card.acc{padding:0;overflow:hidden;transition:border-color .15s, box-shadow .15s}
+  .card.acc>h2{margin:0;display:block}
+  .acc-head{width:100%;display:flex;align-items:center;gap:10px;padding:15px 16px;background:none;border:none;cursor:pointer;font:inherit;text-align:left;color:var(--primary)}
+  .acc-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--radius)}
+  .acc-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+  .acc-sum{font-size:13.5px;font-weight:800;color:#b45309;text-transform:none;letter-spacing:0;text-align:right;font-variant-numeric:tabular-nums;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acc-chev{flex-shrink:0;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+  .card.acc.open{border-color:#c3d0ee;box-shadow:0 0 0 1px #c3d0ee,0 2px 8px rgba(21,50,130,.06)}
+  .card.acc.open>h2 .acc-head{background:#f5f8ff;border-bottom:1px solid #e3e9f7}
+  .card.acc.open .acc-chev{transform:rotate(180deg)}
+  .acc-body{padding:14px 16px 16px}
+  .card.acc:not(.open)>.acc-body{display:none}
+  .card.imp.acc .acc-body{padding-top:12px}
+  @media (prefers-reduced-motion: reduce){.acc-chev,.card.acc{transition:none}}
+  /* Tabel arus kas */
+  .tbl-wrap{overflow-x:auto;margin:0 -4px}
+  .yt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:420px}
+  .yt th{text-align:right;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;padding:6px 6px;border-bottom:2px solid var(--border)}
+  .yt td{text-align:right;padding:6px;border-bottom:1px solid var(--border)}
+  .yt th:first-child,.yt td:first-child{text-align:center}
+  .yt td.neg{color:#b45309;font-weight:700}
+  .yt td.pos{color:var(--primary);font-weight:700}
+  .page{display:none;animation:pgIn .18s ease-out}
+  @keyframes pgIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.page{animation:none}}
   .page.active{display:block}
 
   .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid #eef2f6}
@@ -50,11 +79,12 @@
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .full{grid-column:1/-1}
+  @media (max-width:520px){.grid2>.wide-sm{grid-column:1/-1}}
   label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
   .ib{display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;background:#f8fafc;overflow:hidden}
   .ib:focus-within{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(21,50,130,.1)}
-  .ib input,.ib select{flex:1;min-width:0;border:none;background:transparent;padding:12px;font-size:16px;font-weight:500;color:var(--text);outline:none;font-family:inherit}
-  .ib span{padding:0 10px;font-size:12px;font-weight:700;color:var(--muted);background:#e9eef4;align-self:stretch;display:flex;align-items:center}
+  .ib input,.ib select{flex:1;min-width:0;border:none;background:transparent;padding:12px 10px;font-size:16px;font-weight:500;color:var(--text);outline:none;font-family:inherit}
+  .ib span{padding:0 8px;font-size:11.5px;font-weight:700;color:var(--muted);background:#e9eef4;align-self:stretch;display:flex;align-items:center}
 
   /* Device items */
   .dev{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfcfe;position:relative}
@@ -76,6 +106,7 @@
   .mat .row2{display:grid;grid-template-columns:.75fr 1fr 1.45fr;gap:8px}
   .mat .row2 .ib input{padding:10px 8px}
   .mat .row2>div{min-width:0}
+  .mat-unit::-webkit-calendar-picker-indicator{display:none!important}
   .ct{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
   .ct td{padding:8px 2px;border-bottom:1px solid var(--border);vertical-align:top}
   .ct td:last-child{text-align:right;white-space:nowrap;font-weight:600}
@@ -137,10 +168,13 @@
   .note{font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
 
   /* Bottom nav */
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.05)}
-  .nav button{background:none;border:none;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:0 max(0px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom) max(0px, env(safe-area-inset-left, 0px));box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+  .nav button{position:relative;background:none;border:none;padding:10px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;min-width:0}
+  .nav button svg{width:23px;height:23px}
   .nav button.active{color:var(--primary)}
-  .nav button svg{width:24px;height:24px}
+  .nav button.active::before{content:'';position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  .nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+  @media (min-width:700px){.nav button{font-size:12.5px;flex-direction:column}}
 
 
 
@@ -257,7 +291,7 @@
 
 <main>
   <!-- PAGE INPUT -->
-  <section class="page active" id="pageInput">
+  <section class="page active" id="pageHitung">
     <div class="install" id="installBanner">
       <img src="icons/icon-192.png" alt="">
       <div class="tx"><b>Pasang Solar Metric</b><span id="installMsg">Pasang di layar utama agar bisa dipakai seperti aplikasi, juga saat offline.</span></div>
@@ -265,22 +299,8 @@
       <a class="go" id="apkBtn" href="SolarMetric-BSB.apk" download hidden style="text-decoration:none">APK</a>
       <button class="x" onclick="hideInstall()" aria-label="Tutup">&#10005;</button>
     </div>
-
-    <div class="card imp">
-      <h2>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
-        Import dari Excel
-      </h2>
-      <p class="d">Isi daftar beban & pengaturan di Excel, lalu impor ke sini. Format: .xlsx atau .csv</p>
-      <div class="btns">
-        <button class="btn btn-ghost" onclick="downloadTemplate()">⬇ Template Excel</button>
-        <button class="btn btn-xls" onclick="$('xlsFile').click()">📂 Pilih File Excel</button>
-      </div>
-      <input type="file" id="xlsFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display:none" onchange="importFile(this)">
-      <div class="imp-status" id="impStatus"></div>
-    </div>
-
-    <div class="card">
+    <div class="page-h"><h1>Hitung Kebutuhan</h1><p>Data klien, beban listrik dan jenis sistem PLTS.</p></div>
+    <div data-acc="proyek" class="card acc">
       <h2>Proyek Tersimpan</h2>
       <div class="ib"><select id="projSelect" aria-label="Pilih proyek tersimpan"><option value="">Belum ada proyek tersimpan</option></select></div>
       <div class="btn-grid">
@@ -292,7 +312,7 @@
       <p class="hint" id="projHint">Simpan perhitungan tiap klien agar bisa dibuka lagi kapan saja. Data tersimpan di perangkat ini.</p>
     </div>
 
-    <div class="card">
+    <div data-acc="klien" data-open="1" class="card acc">
       <h2>Informasi Proyek & Klien</h2>
       <div class="grid2">
         <div class="full"><label>Nama Klien / Proyek</label><div class="ib"><input type="text" id="projClient" placeholder="Masukkan nama klien..."></div></div>
@@ -302,8 +322,8 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="num">1</span>Kebutuhan Beban</h2>
+    <div data-acc="beban" data-open="1" class="card acc">
+      <h2>Kebutuhan Beban</h2>
       <input type="hidden" id="loadMode" value="device">
       <div class="seg grid-only" role="tablist" aria-label="Sumber data beban">
         <button type="button" id="segDevice" class="on" onclick="setLoadMode('device')">Daftar Perangkat</button>
@@ -316,7 +336,7 @@
           <div><label>Pemakaian Siang</label><div class="ib"><input type="number" inputmode="decimal" id="dayPct" value="60"><span>%</span></div></div>
         </div>
         <div class="calc-line" id="billCalc">-</div>
-        <p class="hint">Pemakaian siang = porsi listrik yang dipakai pukul 06.00–18.00. Perkiraan umum: rumah tinggal 30–45%, kantor/toko 65–80%, pabrik 1 shift 70–85%. Tarif diambil dari kartu 4.</p>
+        <p class="hint">Pemakaian siang = porsi listrik yang dipakai pukul 06.00–18.00. Perkiraan umum: rumah tinggal 30–45%, kantor/toko 65–80%, pabrik 1 shift 70–85%. Tarif diambil dari tab Harga.</p>
       </div>
       <div id="deviceBox">
       <div id="deviceList"></div>
@@ -332,29 +352,8 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="num">2</span>Spesifikasi & Efisiensi</h2>
-      <div class="grid2">
-        <div class="full"><label>Tegangan Sistem (Inverter & Baterai)</label>
-          <div class="ib"><select id="sysVoltage"><option value="12">12 Volt</option><option value="24" selected>24 Volt</option><option value="48">48 Volt</option></select></div></div>
-        <div><label>Daya Panel</label><div class="ib"><input type="number" inputmode="decimal" id="panelWp" value="550"><span>Wp</span></div></div>
-        <div><label>Sinar Efektif</label><div class="ib"><input type="number" inputmode="decimal" id="psh" value="4.5" step="0.1"><span>Jam</span></div></div>
-        <div><label>Margin Inverter</label><div class="ib"><input type="number" inputmode="decimal" id="invMargin" value="25"><span>%</span></div></div>
-        <div><label>Loss PV (Debu)</label><div class="ib"><input type="number" inputmode="decimal" id="pvLoss" value="20"><span>%</span></div></div>
-        <div><label>Efisiensi Inverter</label><div class="ib"><input type="number" inputmode="decimal" id="invEff" value="95"><span>%</span></div></div>
-        <div class="batt-only"><label>Efisiensi Baterai</label><div class="ib"><input type="number" inputmode="decimal" id="battEff" value="95"><span>%</span></div></div>
-        <div class="full grid-only"><label>Ukuran Panel</label>
-          <div class="ib"><select id="pvTarget">
-            <option value="auto" selected>Otomatis, sesuai aturan PLTS Atap 2024 (disarankan)</option>
-            <option value="full">Penuhi seluruh beban harian (rumus V7)</option>
-          </select></div></div>
-      </div>
-      <p class="note-warn" id="voltHint" hidden></p>
-      <p class="hint grid-only" id="pvHint">Sejak Permen ESDM No. 2/2024, listrik surya yang masuk ke jaringan PLN tidak mengurangi tagihan. Mode Otomatis tidak menambah panel untuk beban malam yang tidak bisa dilayani.</p>
-    </div>
-
-    <div class="card">
-      <h2><span class="num">3</span>Jenis Sistem & Baterai</h2>
+    <div data-acc="sistem" data-open="1" class="card acc">
+      <h2>Jenis Sistem & Baterai</h2>
       <div class="grid2">
         <div class="full"><label>Jenis Sistem</label>
           <div class="ib"><select id="sysType">
@@ -374,13 +373,53 @@
         <div id="customBackupDiv" class="hyb-only" style="display:none"><label>Input Jam Backup</label><div class="ib"><input type="number" inputmode="decimal" id="backupCustom" value="8"><span>Jam</span></div></div>
         <div class="batt-only"><label>DoD Baterai</label><div class="ib"><input type="number" inputmode="decimal" id="dod" value="80"><span>%</span></div></div>
       </div>
-      <p class="hint hyb-only" id="backupHint">"Sesuai Pemakaian Malam" mengukur baterai dari total beban malam di kartu 1.</p>
+      <p class="hint hyb-only" id="backupHint">"Sesuai Pemakaian Malam" mengukur baterai dari total beban malam di Kebutuhan Beban.</p>
       <p class="hint" id="ongridHint" style="display:none"></p>
       <p class="hint off-only" id="offHint">Off-Grid: baterai menanggung beban malam ditambah beberapa hari mendung (hari otonomi). Panel ditambah cadangan agar baterai cepat penuh lagi dan tetap cukup di musim hujan. Isi Sinar Efektif dengan nilai musim hujan (umumnya 3,5–4 jam).</p>
     </div>
 
-    <div class="card">
-      <h2><span class="num">4</span>Biaya & Titik Balik Modal (BEP)</h2>
+    <div data-acc="spek" class="card acc">
+      <h2>Spesifikasi & Efisiensi</h2>
+      <div class="grid2">
+        <div class="full"><label>Tegangan Sistem (Inverter & Baterai)</label>
+          <div class="ib"><select id="sysVoltage"><option value="12">12 Volt</option><option value="24" selected>24 Volt</option><option value="48">48 Volt</option></select></div></div>
+        <div><label>Daya Panel</label><div class="ib"><input type="number" inputmode="decimal" id="panelWp" value="550"><span>Wp</span></div></div>
+        <div><label>Sinar Efektif</label><div class="ib"><input type="number" inputmode="decimal" id="psh" value="4.5" step="0.1"><span>Jam</span></div></div>
+        <div><label>Margin Inverter</label><div class="ib"><input type="number" inputmode="decimal" id="invMargin" value="25"><span>%</span></div></div>
+        <div><label>Loss PV (Debu)</label><div class="ib"><input type="number" inputmode="decimal" id="pvLoss" value="20"><span>%</span></div></div>
+        <div><label>Efisiensi Inverter</label><div class="ib"><input type="number" inputmode="decimal" id="invEff" value="95"><span>%</span></div></div>
+        <div class="batt-only"><label>Efisiensi Baterai</label><div class="ib"><input type="number" inputmode="decimal" id="battEff" value="95"><span>%</span></div></div>
+        <div class="full grid-only"><label>Ukuran Panel</label>
+          <div class="ib"><select id="pvTarget">
+            <option value="auto" selected>Otomatis, sesuai aturan PLTS Atap 2024 (disarankan)</option>
+            <option value="full">Penuhi seluruh beban harian (rumus V7)</option>
+          </select></div></div>
+      </div>
+      <p class="note-warn" id="voltHint" hidden></p>
+      <p class="hint grid-only" id="pvHint">Sejak Permen ESDM No. 2/2024, listrik surya yang masuk ke jaringan PLN tidak mengurangi tagihan. Mode Otomatis tidak menambah panel untuk beban malam yang tidak bisa dilayani.</p>
+    </div>
+
+    <div data-acc="import" class="card acc imp">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+        Import dari Excel
+      </h2>
+      <p class="d">Isi daftar beban & pengaturan di Excel, lalu impor ke sini. Format: .xlsx atau .csv</p>
+      <div class="btns">
+        <button class="btn btn-ghost" onclick="downloadTemplate()">⬇ Template Excel</button>
+        <button class="btn btn-xls" onclick="$('xlsFile').click()">📂 Pilih File Excel</button>
+      </div>
+      <input type="file" id="xlsFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display:none" onchange="importFile(this)">
+      <div class="imp-status" id="impStatus"></div>
+    </div>
+
+    <button class="btn btn-primary next-btn" onclick="go('harga')">Lanjut ke Harga →</button>
+  </section>
+
+  <section class="page" id="pageHarga">
+    <div class="page-h"><h1>Harga & Biaya</h1><p>Harga modal, material, margin dan PPN untuk penawaran klien.</p></div>
+    <div data-acc="biaya" data-open="1" class="card acc">
+      <h2>Harga Modal, Tarif & Margin</h2>
       <div class="grid2">
         <div class="full grid-only"><label>Golongan Tarif PLN</label>
           <div class="ib"><select id="tarifGol">
@@ -392,13 +431,13 @@
             <option value="1699.53b">P-1 Kantor Pemerintah · Rp 1.699,53</option>
             <option value="custom">Tarif lainnya…</option>
           </select></div></div>
-        <div class="grid-only"><label>Tarif Listrik</label><div class="ib"><input type="number" inputmode="decimal" id="tarif" value="1444.70" step="0.01"><span>Rp/kWh</span></div></div>
+        <div class="grid-only wide-sm"><label>Tarif Listrik</label><div class="ib"><input type="number" inputmode="decimal" id="tarif" value="1444.70" step="0.01"><span>Rp/kWh</span></div></div>
         <div class="full off-only"><label>Biaya Pembanding, mis. genset (opsional)</label><div class="ib"><input type="number" inputmode="numeric" id="altCost" value="0" placeholder="0 = tidak dibandingkan"><span>Rp/kWh</span></div></div>
         <div><label>Kenaikan Tarif</label><div class="ib"><input type="number" inputmode="decimal" id="tarifInc" value="2" step="0.5"><span>%/thn</span></div></div>
-        <div><label>Harga Panel</label><div class="ib"><input type="number" inputmode="numeric" id="hPanel" value="1800000"><span>Rp/lbr</span></div></div>
-        <div><label>Harga Inverter</label><div class="ib"><input type="number" inputmode="numeric" id="hInv" value="3000000"><span>Rp/kW</span></div></div>
-        <div class="batt-only"><label>Harga Baterai</label><div class="ib"><input type="number" inputmode="numeric" id="hBatt" value="4500000"><span>Rp/kWh</span></div></div>
-        <div><label>Jasa Instalasi</label><div class="ib"><input type="number" inputmode="numeric" id="bosKwp" value="1500000"><span>Rp/kWp</span></div></div>
+        <div class="wide-sm"><label>Harga Panel</label><div class="ib"><input type="number" inputmode="numeric" id="hPanel" value="1800000"><span>Rp/lbr</span></div></div>
+        <div class="wide-sm"><label>Harga Inverter</label><div class="ib"><input type="number" inputmode="numeric" id="hInv" value="3000000"><span>Rp/kW</span></div></div>
+        <div class="batt-only wide-sm"><label>Harga Baterai</label><div class="ib"><input type="number" inputmode="numeric" id="hBatt" value="4500000"><span>Rp/kWh</span></div></div>
+        <div class="wide-sm"><label>Jasa Instalasi</label><div class="ib"><input type="number" inputmode="numeric" id="bosKwp" value="1500000"><span>Rp/kWp</span></div></div>
         <div><label>Biaya Perawatan</label><div class="ib"><input type="number" inputmode="decimal" id="omPct" value="1" step="0.5"><span>%/thn</span></div></div>
         <div><label>Degradasi Panel</label><div class="ib"><input type="number" inputmode="decimal" id="degPct" value="0.5" step="0.1"><span>%/thn</span></div></div>
         <div class="batt-only"><label>Umur Baterai</label><div class="ib"><input type="number" inputmode="numeric" id="battLife" value="10"><span>Tahun</span></div></div>
@@ -410,9 +449,9 @@
       <p class="hint">Harga adalah contoh harga pasar; sesuaikan dengan penawaran Anda. Harga panel, inverter, baterai, material dan jasa adalah harga modal. Harga jual ke klien = modal + margin, lalu ditambah PPN (11% efektif untuk barang non-mewah; isi 0 bila bukan PKP). PPJ = Pajak Penerangan Jalan di tagihan PLN (umumnya 3–10%, isi 0 bila tidak tahu). Perawatan dihitung dari harga ke klien.</p>
     </div>
 
-    <div class="card">
-      <h2><span class="num">5</span>Rincian Material Instalasi</h2>
-      <p class="hint" style="margin:-4px 0 12px">Material yang akan dipasang, misalnya mounting, kabel dan proteksi. Panel, inverter dan baterai sudah dihitung di kartu 4. Daftar awal hanya contoh, ubah sesuai kebutuhan.</p>
+    <div data-acc="material" data-open="1" class="card acc">
+      <h2>Rincian Material Instalasi</h2>
+      <p class="hint" style="margin:-4px 0 12px">Material yang akan dipasang, misalnya mounting, kabel dan proteksi. Panel, inverter dan baterai sudah dihitung di Harga Modal & Tarif. Daftar awal hanya contoh, ubah sesuai kebutuhan.</p>
       <div id="matList"></div>
       <button class="btn btn-outline" onclick="addMaterial().querySelector('.mat-desc').focus()">+ Tambah Material</button>
       <div class="sum">
@@ -422,28 +461,14 @@
     </div>
 
     <div class="card">
-      <h2><span class="num">6</span>Surat Penawaran Klien</h2>
-      <div class="grid2">
-        <div><label>Nomor Penawaran</label><div class="ib"><input type="text" id="offerNo"></div></div>
-        <div><label>Berlaku Selama</label><div class="ib"><input type="number" inputmode="numeric" id="offerValid" value="14"><span>hari</span></div></div>
-        <div class="full"><label>Termin Pembayaran</label><textarea class="ta" id="offerTerms">DP 50% saat penandatanganan kontrak.
-Pembayaran 40% saat material tiba di lokasi.
-Pelunasan 10% setelah pemasangan dan uji fungsi (commissioning).</textarea></div>
-        <div class="full"><label>Garansi</label><textarea class="ta" id="offerWarranty">Panel surya: garansi produk 12 tahun, garansi performa 25 tahun (minimal 80%).
-Inverter: garansi pabrikan 5 tahun.
-Baterai: sesuai garansi pabrikan.
-Pekerjaan instalasi: 1 tahun.</textarea></div>
-        <div><label>Penanda Tangan</label><div class="ib"><input type="text" id="offerSigner" value="BSB Group"></div></div>
-        <div><label>Jabatan</label><div class="ib"><input type="text" id="offerSignerRole" placeholder="mis. Manajer Proyek"></div></div>
-      </div>
-      <p class="hint">Surat penawaran memakai harga jual (tanpa menampilkan modal dan margin). Cetak dari tab Hasil.</p>
+      <h2>Modal, Harga Jual & Keuntungan <span class="pill">Internal</span></h2>
+      <table class="ct" id="costTable"></table>
     </div>
 
-    <button class="btn btn-primary" onclick="go('hasil')">Lihat Hasil Perhitungan →</button>
+    <button class="btn btn-primary next-btn" onclick="go('teknis')">Lanjut ke Teknis →</button>
   </section>
 
-  <!-- PAGE HASIL -->
-  <section class="page" id="pageHasil">
+  <section class="page" id="pageTeknis">
     <div class="proj"><h3 id="displayClient">-</h3><p id="displayDate">Tanggal: -</p></div>
     <div class="hero">
       <div class="ht">Kebutuhan Panel Surya</div>
@@ -451,11 +476,23 @@ Pekerjaan instalasi: 1 tahun.</textarea></div>
       <div class="hs" id="resPanelWp">Total Kapasitas: 0 kWp</div>
     </div>
     <div class="metrics">
-      <div class="m"><h4>Kapasitas Inverter</h4><div><span class="v" id="resInv">0</span><span class="u">Watt</span></div><div class="s">Tegangan: <span id="resSysVolt">24</span>V DC</div></div>
+      <div class="m"><h4>Kapasitas Inverter</h4><div><span class="v" id="resInv">0</span><span class="u">Watt</span></div><div class="s">Tegangan: <span id="resSysVolt">24</span> V DC<span id="resInvNote"></span></div></div>
       <div class="m"><h4>Beban Harian</h4><div><span class="v" id="resEnergy">0</span><span class="u">kWh</span></div><div class="s">Puncak: <span id="resPeak">0</span> W</div></div>
       <div class="m wide"><h4>Bank Baterai (Total Ah)</h4><div><span class="v" id="resBattAh">0</span><span class="u">Ah</span></div><div class="s" id="resBattKwh">-</div></div>
     </div>
-    <div class="sec-title">Analisis Biaya & BEP</div>
+    <div class="card">
+      <h2 id="billTitle">Dampak ke Tagihan Listrik</h2>
+      <table class="ct" id="billTable"></table>
+      <div class="note-warn" id="exportNote" hidden></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="doPrint('report')">Cetak Laporan Teknis (Internal)</button>
+    </div>
+    <button class="btn btn-primary next-btn" onclick="go('tahun')">Lanjut ke Analisis 25 Tahun →</button>
+  </section>
+
+  <section class="page" id="pageTahun">
+    <div class="page-h"><h1>Analisis 25 Tahun</h1><p>Titik balik modal, keuntungan dan arus kas selama umur sistem.</p></div>
     <div class="bep">
       <div class="ht">Titik Balik Modal (BEP)</div>
       <div class="hv" id="resBep">-</div>
@@ -467,20 +504,45 @@ Pekerjaan instalasi: 1 tahun.</textarea></div>
       <div class="m"><h4 id="lblProfit">Keuntungan 25 Tahun</h4><div><span class="v rp" id="resProfit">-</span></div><div class="s" id="resProfitSub">Setelah modal kembali</div></div>
       <div class="m"><h4>ROI 25 Tahun</h4><div><span class="v" id="resRoi">-</span><span class="u">%</span></div><div class="s" id="resProd">-</div></div>
     </div>
-    <div class="card">
-      <h2 id="billTitle">Dampak ke Tagihan Listrik</h2>
-      <table class="ct" id="billTable"></table>
-      <div class="note-warn" id="exportNote" hidden></div>
-    </div>
-    <div class="card">
-      <h2>Modal, Harga Jual & Keuntungan <span class="pill">Internal</span></h2>
-      <table class="ct" id="costTable"></table>
-    </div>
     <div class="chart" id="chartCard">
       <h4>Arus Kas Kumulatif per Tahun (25 Tahun)</h4>
       <div class="cap" id="chartCap">Ketuk batang untuk melihat nilai per tahun.</div>
       <div id="bepChart"></div>
       <div class="lg"><span><i style="background:#e8873a"></i>Belum balik modal</span><span><i style="background:#153282"></i>Sudah untung</span></div>
+    </div>
+
+    <div data-acc="arus" class="card acc">
+      <h2>Tabel Arus Kas per Tahun</h2>
+      <div class="tbl-wrap"><table class="yt"><thead><tr><th>Thn</th><th>Energi (kWh)</th><th>Penghematan</th><th>Biaya</th><th>Kumulatif</th></tr></thead><tbody id="yrTable"></tbody></table></div>
+      <p class="hint">* termasuk penggantian baterai. Penghematan = listrik surya yang terpakai sendiri × tarif.</p>
+    </div>
+
+    <button class="btn btn-primary next-btn" onclick="go('penawaran')">Lanjut ke Penawaran →</button>
+  </section>
+
+  <section class="page" id="pagePenawaran">
+    <div class="page-h"><h1>Surat Penawaran</h1><p>Lengkapi data surat, cek ringkasan, lalu cetak untuk klien.</p></div>
+    <div data-acc="penawaran" data-open="1" class="card acc">
+      <h2>Data Surat Penawaran</h2>
+      <div class="grid2">
+        <div class="wide-sm"><label>Nomor Penawaran</label><div class="ib"><input type="text" id="offerNo"></div></div>
+        <div><label>Berlaku Selama</label><div class="ib"><input type="number" inputmode="numeric" id="offerValid" value="14"><span>hari</span></div></div>
+        <div class="full"><label>Termin Pembayaran</label><textarea class="ta" id="offerTerms">DP 50% saat penandatanganan kontrak.
+Pembayaran 40% saat material tiba di lokasi.
+Pelunasan 10% setelah pemasangan dan uji fungsi (commissioning).</textarea></div>
+        <div class="full"><label>Garansi</label><textarea class="ta" id="offerWarranty">Panel surya: garansi produk 12 tahun, garansi performa 25 tahun (minimal 80%).
+Inverter: garansi pabrikan 5 tahun.
+Baterai: sesuai garansi pabrikan.
+Pekerjaan instalasi: 1 tahun.</textarea></div>
+        <div><label>Penanda Tangan</label><div class="ib"><input type="text" id="offerSigner" value="BSB Group"></div></div>
+        <div><label>Jabatan</label><div class="ib"><input type="text" id="offerSignerRole" placeholder="mis. Manajer Proyek"></div></div>
+      </div>
+      <p class="hint">Surat penawaran memakai harga jual (tanpa menampilkan modal dan margin). Cetak dari bagian bawah tab ini.</p>
+    </div>
+
+    <div class="card">
+      <h2>Ringkasan Penawaran</h2>
+      <table class="ct" id="offerPreview"></table>
     </div>
 
     <div class="actions">
@@ -496,13 +558,12 @@ Pekerjaan instalasi: 1 tahun.</textarea></div>
 <datalist id="vaList"><option value="900"><option value="1300"><option value="2200"><option value="3500"><option value="4400"><option value="5500"><option value="7700"><option value="11000"><option value="13200"><option value="16500"><option value="23000"><option value="33000"><option value="41500"><option value="53000"><option value="66000"><option value="82500"><option value="105000"><option value="131000"><option value="147000"><option value="164000"><option value="197000"></datalist>
 <datalist id="unitList"><option value="pcs"><option value="unit"><option value="set"><option value="meter"><option value="roll"><option value="paket"><option value="lot"><option value="ls"></datalist>
 
-<nav class="nav">
-  <button id="navInput" class="active" onclick="go('input')">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.4-9.6a2 2 0 112.8 2.8L11.8 15.8 8 17l1.2-3.8 8.4-8.8z"/></svg>Input
-  </button>
-  <button id="navHasil" onclick="go('hasil')">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4l-1.4 1.4M7 17l-1.4 1.4m12.8 0L17 17M7 7L5.6 5.6M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Hasil
-  </button>
+<nav class="nav" aria-label="Menu utama">
+  <button id="navHitung" class="active" onclick="go('hitung')"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg>Hitung</button>
+  <button id="navHarga" onclick="go('harga')"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Harga</button>
+  <button id="navTeknis" onclick="go('teknis')"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>Teknis</button>
+  <button id="navTahun" onclick="go('tahun')"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/></svg>25 Tahun</button>
+  <button id="navPenawaran" onclick="go('penawaran')"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Penawaran</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -1164,6 +1225,7 @@ function refreshProjects(selectId){
     return `<option value="${esc(id)}">${esc(P[id].name)} · ${d}</option>`; }).join('')
     : '<option value="">Belum ada proyek tersimpan</option>';
   if(selectId && P[selectId]) sel.value=selectId;
+  if(BEP) updateSums();
   $('projHint').innerText = ids.length ? ids.length+' proyek tersimpan di perangkat ini.' : 'Simpan perhitungan tiap klien agar bisa dibuka lagi kapan saja. Data tersimpan di perangkat ini.';
 }
 function saveProject(){
@@ -1226,7 +1288,7 @@ function calculate(){
     peakEst = true;
     $('billCalc').innerHTML = tarifNow>0
       ? `≈ <b>${fmt(billKwhMonth)} kWh/bulan</b> · <b>${fmt(dailyWh/1000,1)} kWh/hari</b> (siang ${fmt(dayWh/1000,1)} · malam ${fmt(nightWh/1000,1)}) · puncak beban diperkirakan <b>${fmt(peakLoad)} W</b>`
-      : 'Isi tarif listrik di kartu 4 terlebih dahulu.';
+      : 'Isi tarif listrik di tab Harga terlebih dahulu.';
     printRows = `<tr><td colspan="7">Dihitung dari tagihan PLN <b>${rp(billRp)}</b>/bulan (daya ${fmt(va)} VA, tarif ${rp(tarifNow)}/kWh${ppj?', PPJ '+fmt(ppj*100,1)+'%':''}) ≈ <b>${fmt(billKwhMonth)} kWh/bulan</b>; pemakaian siang ${fmt(dp*100)}%. Puncak beban diperkirakan ${fmt(peakLoad)} W.</td></tr>`;
   }
   $('printDeviceList').innerHTML = printRows || '<tr><td colspan="7" style="text-align:center">Belum ada perangkat.</td></tr>';
@@ -1263,7 +1325,7 @@ function calculate(){
   let backupLabel = byNight ? 'pemakaian malam '+fmt(nightWh/1000,2)+' kWh' : fmt(backupHours,1)+' jam';
   $('ongridHint').innerText = 'On-Grid: tanpa baterai. Beban malam tetap dari PLN, dan panel diukur untuk beban siang'+(nightWh>0?' ('+fmt(dayWh/1000,1)+' kWh/hari)':'')+'. Saat listrik PLN padam, sistem On-Grid ikut mati demi keamanan.';
   if(byNight && dailyWh>0 && nightWh<=0) $('backupHint').innerText = 'Belum ada perangkat yang dipakai malam, jadi tidak perlu baterai.';
-  else $('backupHint').innerText = '"Sesuai Pemakaian Malam" mengukur baterai dari total beban malam di kartu 1.';
+  else $('backupHint').innerText = '"Sesuai Pemakaian Malam" mengukur baterai dari total beban malam di Kebutuhan Beban.';
 
   // Rumus identik dengan Solar Metric V7
   let invCap = peakLoad*(1+invMargin);
@@ -1314,7 +1376,8 @@ function calculate(){
   $('resPanelCount').innerText = fmt(panelCount);
   $('resPanelWp').innerText = 'Total Kapasitas: '+fmt(installedKw,2)+' kWp';
   $('resInv').innerText = fmt(Math.ceil(invCap));
-  $('resSysVolt').innerText = sysV + (invByPv ? ' · disesuaikan kapasitas panel' : '');
+  $('resSysVolt').innerText = sysV;
+  $('resInvNote').innerText = invByPv ? ' · disesuaikan kapasitas panel' : '';
   $('resEnergy').innerText = fmt(dailyKwh,2);
   $('resPeak').innerText = fmt(peakLoad);
   if(backupHours>0){
@@ -1445,7 +1508,7 @@ function calcBep(){
 
   // ---- Tampilan BEP ----
   let bepTxt='-', bepSub='-';
-  if(OFF && R.dailyKwh>0 && alt<=0){ bepTxt='Tidak dihitung'; bepSub='Off-Grid 100% PLTS tanpa pembanding. Lihat biaya listrik per kWh di bawah, atau isi Biaya Pembanding di kartu 4.'; }
+  if(OFF && R.dailyKwh>0 && alt<=0){ bepTxt='Tidak dihitung'; bepSub='Off-Grid 100% PLTS tanpa pembanding. Lihat biaya listrik per kWh di bawah, atau isi Biaya Pembanding di tab Harga.'; }
   else if(R.dailyKwh<=0 || tarifEff<=0){ bepTxt='-'; bepSub='Isi beban dan tarif listrik untuk menghitung BEP'; }
   else if(R.panelCount<=0){ bepTxt='-'; bepSub='Tidak ada beban yang bisa dilayani panel. Tambahkan baterai atau beban siang.'; }
   else if(bepYears===null){ bepTxt='> 25 <small>tahun</small>'; bepSub='Modal belum kembali dalam 25 tahun'; }
@@ -1492,12 +1555,12 @@ function calcBep(){
   if(OFF){
     const short = unmetMo25 > R.dailyKwh*365/12*0.01;
     $('exportNote').hidden = !short;
-    if(short) $('exportNote').innerText = 'Panel belum cukup: '+(unmetMo1>=1?`tahun pertama kurang ±${fmt(unmetMo1)} kWh/bulan, `:'')+`tahun ke-25 kurang ±${fmt(unmetMo25)} kWh/bulan karena degradasi panel. Naikkan Cadangan Panel di kartu 3 atau kurangi beban.`;
+    if(short) $('exportNote').innerText = 'Panel belum cukup: '+(unmetMo1>=1?`tahun pertama kurang ±${fmt(unmetMo1)} kWh/bulan, `:'')+`tahun ke-25 kurang ±${fmt(unmetMo25)} kWh/bulan karena degradasi panel. Naikkan Cadangan Panel di Jenis Sistem & Baterai atau kurangi beban.`;
   }
   else if(wasteMo > Math.max(15, prodMo*0.08)){
     $('exportNote').hidden=false;
     $('exportNote').innerText=`±${fmt(wasteMo)} kWh/bulan listrik surya tidak terpakai (masuk ke PLN atau terbuang) dan tidak dihitung sebagai penghematan, sesuai Permen ESDM No. 2/2024. `+
-      ($('pvTarget').value==='full' ? 'Ubah Ukuran Panel ke "Otomatis" di kartu 2 agar panel tidak berlebih.' :
+      ($('pvTarget').value==='full' ? 'Ubah Ukuran Panel ke "Otomatis" di Spesifikasi agar panel tidak berlebih.' :
        hasBatt ? 'Pertimbangkan mengurangi panel atau memindahkan sebagian pemakaian ke siang hari.' :
        'Pertimbangkan mengurangi jumlah panel atau menambah baterai untuk beban malam.');
   } else $('exportNote').hidden=true;
@@ -1507,7 +1570,7 @@ function calcBep(){
     `<tr><td>Panel surya<small>${fmt(R.panelCount)} lembar × ${rp(num('hPanel',0))}</small></td><td>${rp(cPanel)}</td></tr>`+
     `<tr><td>Inverter<small>${fmt(R.invCap/1000,2)} kW × ${rp(num('hInv',0))}</small></td><td>${rp(cInv)}</td></tr>`+
     (hasBatt?`<tr><td>Baterai<small>${fmt(R.battKwh,2)} kWh × ${rp(num('hBatt',0))}</small></td><td>${rp(cBatt)}</td></tr>`:'')+
-    `<tr><td>Material instalasi<small>${R.mats.length} item (kartu 5)</small></td><td>${rp(cMat)}</td></tr>`+
+    `<tr><td>Material instalasi<small>${R.mats.length} item</small></td><td>${rp(cMat)}</td></tr>`+
     `<tr><td>Jasa instalasi<small>${fmt(R.installedKw,2)} kWp × ${rp(bos)}</small></td><td>${rp(cBos)}</td></tr>`+
     `<tr class="total"><td>Total modal (HPP)</td><td>${rp(hpp)}</td></tr>`+
     `<tr class="gain"><td>Keuntungan BSB<small>${BEP.manual?'harga jual diisi manual':'margin '+fmt(margin*100,1)+'%'} · ${fmt(gainPct,1)}% dari modal</small></td><td>${rp(gain)}</td></tr>`+
@@ -1557,8 +1620,10 @@ function calcBep(){
     `<tr><td></td><td colspan="4">PPN ${fmt(ppnR*100,1)}%</td><td class="r">${fmt(ppnRp)}</td></tr>`+
     `<tr class="tot"><td></td><td colspan="4">HARGA KE KLIEN</td><td class="r">${fmt(clientTotal)}</td></tr>`;
   BEP.lines=lines;
+  $('yrTable').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${fmt(r.energy)}</td><td>${rpShort(r.save)}</td><td>${rpShort(r.cost)}${r.repl?' *':''}</td><td class="${r.cum<0?'neg':'pos'}">${rpShort(r.cum)}</td></tr>`).join('');
   fillOffer();
-  drawChart();
+  updateSums();
+  if(CUR_PAGE==='tahun') drawChart();
 }
 
 /* ===== Surat penawaran ===== */
@@ -1631,6 +1696,14 @@ function fillOffer(){
     R.offgrid ? 'Sistem Off-Grid tidak tersambung jaringan PLN; ketersediaan listrik bergantung pada cuaca dan pola pemakaian sesuai desain.' : 'Pengurusan izin PLTS atap ke PLN mengikuti ketentuan dan kuota yang berlaku.',
     'Estimasi penghematan dapat berbeda dengan kondisi nyata karena cuaca dan pola pemakaian listrik.'
   ].filter(Boolean).join('\n');
+  $('offerPreview').innerHTML=[
+    ['Klien', esc($('projClient').value||'-')+($('projAddr').value?'<small>'+esc($('projAddr').value)+'</small>':'') ],
+    ['Sistem', esc(sys)+'<small>'+fmt(R.panelCount)+' × '+fmt(R.panelWp)+' Wp = '+fmt(R.installedKw,2)+' kWp'+(hasBatt?' · baterai '+fmt(R.battKwh,1)+' kWh':'')+'</small>'],
+    ['Total harga'+(B.ppnR>0?' (termasuk PPN)':''), '<b>'+rp(B.clientTotal)+'</b><small>'+esc(terbilang(Math.round(B.clientTotal)))+' rupiah</small>'],
+    B.OFF ? ['Biaya listrik setara', rp(B.lcoe)+'/kWh'] : ['Perkiraan hemat', rp(B.save1/12)+'/bulan'],
+    ['Balik modal', esc(B.bepTxt)],
+    ['Nomor & masa berlaku', esc($('offerNo').value||'-')+'<small>'+(Math.round(num('offerValid',0))||'-')+' hari</small>']
+  ].map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:normal">${b}</td></tr>`).join('');
   $('oSigner').innerText=$('offerSigner').value||'BSB Group';
   $('oSignerRole').innerText=$('offerSignerRole').value||'';
 }
@@ -1690,13 +1763,67 @@ function drawChart(target){
 }
 window.addEventListener('resize',()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>drawChart(),150); });
 
+const PAGES=['hitung','harga','teknis','tahun','penawaran'];
+const PAGE_ID={hitung:'Hitung',harga:'Harga',teknis:'Teknis',tahun:'Tahun',penawaran:'Penawaran'};
+let CUR_PAGE='hitung';
 function go(p){
-  $('pageInput').classList.toggle('active', p==='input');
-  $('pageHasil').classList.toggle('active', p==='hasil');
-  $('navInput').classList.toggle('active', p==='input');
-  $('navHasil').classList.toggle('active', p==='hasil');
+  p = ({input:'hitung', hasil:'teknis'})[p] || p;
+  if(!PAGES.includes(p)) p='hitung';
+  CUR_PAGE=p;
+  PAGES.forEach(k=>{
+    $('page'+PAGE_ID[k]).classList.toggle('active', k===p);
+    const n=$('nav'+PAGE_ID[k]); n.classList.toggle('active', k===p);
+    if(k===p) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+  });
+  try{ localStorage.setItem('sm_tab', p); }catch(e){}
   window.scrollTo(0,0);
-  if(p==='hasil') drawChart();
+  if(p==='tahun') drawChart();
+}
+// Tombol kembali Android: pindah ke tab sebelumnya, keluar bila sudah di tab pertama
+window.smBack = function(){
+  const i=PAGES.indexOf(CUR_PAGE);
+  if(i>0){ go(PAGES[i-1]); return 'handled'; }
+  return 'exit';
+};
+
+/* ===== Kartu buka-tutup ===== */
+let ACC_STATE={};
+function initAccordions(){
+  try{ ACC_STATE=JSON.parse(localStorage.getItem('sm_acc'))||{}; }catch(e){ ACC_STATE={}; }
+  document.querySelectorAll('.card.acc').forEach(card=>{
+    const key=card.dataset.acc, h=card.querySelector(':scope > h2');
+    const body=document.createElement('div'); body.className='acc-body'; body.id='accb-'+key;
+    while(h.nextSibling) body.appendChild(h.nextSibling);
+    card.appendChild(body);
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='acc-head'; btn.setAttribute('aria-controls', body.id);
+    btn.innerHTML='<span class="acc-title">'+h.innerHTML+'</span><span class="acc-sum" id="sum-'+key+'"></span>'+
+      '<svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    h.innerHTML=''; h.appendChild(btn);
+    const open = key in ACC_STATE ? ACC_STATE[key] : card.dataset.open==='1';
+    setAcc(card, open, true);
+    btn.addEventListener('click',()=>setAcc(card, !card.classList.contains('open')));
+  });
+}
+function setAcc(card, open, silent){
+  card.classList.toggle('open', open);
+  card.querySelector('.acc-head').setAttribute('aria-expanded', open);
+  if(!silent){ ACC_STATE[card.dataset.acc]=open; try{ localStorage.setItem('sm_acc', JSON.stringify(ACC_STATE)); }catch(e){} }
+}
+function openAcc(key){ const c=document.querySelector('.card.acc[data-acc="'+key+'"]'); if(c) setAcc(c,true); }
+const setSum=(key,txt)=>{ const el=$('sum-'+key); if(el) el.textContent=txt; };
+function updateSums(){
+  const P=getProjects(), nP=Object.keys(P).length;
+  setSum('proyek', nP ? nP+' tersimpan' : '');
+  setSum('klien', ($('projClient').value||'').trim());
+  setSum('beban', R.dailyKwh>0 ? fmt(R.dailyKwh,1)+' kWh/hari'+(R.billMode?' · tagihan':'') : '');
+  setSum('sistem', R.offgrid ? 'Off-Grid · '+fmt(R.battKwh,1)+' kWh' : R.ongrid ? 'On-Grid' : 'Hybrid · '+fmt(Math.ceil(R.battAh))+' Ah');
+  setSum('spek', fmt(R.panelWp)+' Wp · '+R.sysV+' V');
+  setSum('import', '.xlsx / .csv');
+  setSum('biaya', BEP ? 'Klien '+rpShort(BEP.clientTotal) : '');
+  setSum('material', rpShort(R.matTotal||0));
+  setSum('penawaran', $('offerNo').value||'');
+  setSum('arus', BEP ? BEP.bepTxt : '');
 }
 
 function toast(msg){ const t=$('toast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
@@ -1782,12 +1909,15 @@ function hideInstall(){ $('installBanner').classList.remove('show'); try{localSt
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
+  initAccordions();
   load();
   refreshProjects();
   FIELDS.forEach(f => { $(f).addEventListener('input', calculate); $(f).addEventListener('change', calculate); });
   $('tarifGol').addEventListener('change', ()=>{ const v=$('tarifGol').value; if(v!=='custom'){ $('tarif').value=parseFloat(v); calculate(); } else $('tarif').focus(); });
   $('tarif').addEventListener('input', syncGol);
   calculate();
+  let tab='hitung'; try{ tab=localStorage.getItem('sm_tab')||'hitung'; }catch(e){}
+  go(tab);
 });
 </script>
 </body>

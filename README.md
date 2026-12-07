@@ -57,6 +57,7 @@ Untuk penggunaan internal tim/klien, Web App (Tambahkan ke Layar Utama) sudah cu
 - Surat penawaran klien siap cetak (nomor, rincian harga jual, PPN, terbilang, termin, garansi, masa berlaku)
 - Simpan banyak proyek di perangkat
 - Jenis sistem On-Grid / Hybrid / Off-Grid (100% PLTS): hari otonomi, cadangan panel, MPPT, kecukupan energi tahun 1 & 25, biaya listrik per kWh, pembanding genset opsional
+- Tampilan dasbor: lima tab (Hitung, Harga, Teknis, 25 Tahun, Penawaran), kartu buka-tutup dengan ringkasan, tabel arus kas per tahun
 - Import Excel (.xlsx/.csv) + template Excel (`web/Template_SolarMetric_BSB.xlsx`)
 - Cetak / simpan PDF laporan, bagikan ringkasan
 - Data tersimpan otomatis, berjalan offline
