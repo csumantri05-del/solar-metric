@@ -51,6 +51,11 @@ Untuk penggunaan internal tim/klien, Web App (Tambahkan ke Layar Utama) sudah cu
 - Analisis biaya & BEP: tarif PLN per golongan, investasi, hemat per bulan, ROI, grafik arus kas 25 tahun
 - Waktu pakai per perangkat: siang, malam, 24 jam atau jam sendiri; baterai bisa diukur sesuai pemakaian malam
 - Rincian material instalasi (deskripsi, jumlah, satuan, harga) + jasa instalasi, tampil sebagai RAB di laporan
+- Hitung beban dari tagihan PLN bulanan (tanpa daftar perangkat)
+- Penghematan sesuai Permen ESDM No. 2/2024: hanya listrik surya yang terpakai sendiri yang dihitung; ukuran panel otomatis
+- Harga jual: margin keuntungan, PPN, keuntungan BSB (internal); BEP dihitung dari harga ke klien
+- Surat penawaran klien siap cetak (nomor, rincian harga jual, PPN, terbilang, termin, garansi, masa berlaku)
+- Simpan banyak proyek di perangkat
 - Import Excel (.xlsx/.csv) + template Excel (`web/Template_SolarMetric_BSB.xlsx`)
 - Cetak / simpan PDF laporan, bagikan ringkasan
 - Data tersimpan otomatis, berjalan offline

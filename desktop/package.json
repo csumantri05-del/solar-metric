@@ -1,7 +1,7 @@
 {
   "name": "solar-metric-bsb",
   "productName": "Solar Metric",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Solar Metric by BSB Group - kalkulator perencanaan PLTS",
   "author": "BSB Group",
   "main": "main.js",
