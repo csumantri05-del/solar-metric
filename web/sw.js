@@ -1,5 +1,5 @@
 // Solar Metric by BSB Group - service worker (mode offline)
-const CACHE = 'solarmetric-v1.10.1';
+const CACHE = 'solarmetric-v2.0.0';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 });
 // Ambil versi terbaru bila online, pakai cache bila offline
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request).then(res => {
       if (res.ok && new URL(e.request.url).origin === location.origin) {

@@ -60,7 +60,10 @@ public class MainActivity extends Activity {
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return !req.getUrl().getHost().equals("appassets.androidplatform.net");
+                android.net.Uri u = req.getUrl();
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                openExternal(u.toString());
+                return true;
             }
         });
 
@@ -99,6 +102,19 @@ public class MainActivity extends Activity {
     }
 
     /** Dipanggil dari JavaScript: AndroidBridge.print() dan AndroidBridge.share() */
+    private void openExternal(String url) {
+        try {
+            String scheme = android.net.Uri.parse(url).getScheme();
+            if (!"https".equals(scheme) && !"http".equals(scheme) && !"whatsapp".equals(scheme)
+                    && !"tel".equals(scheme) && !"mailto".equals(scheme)) return;
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "Tidak ada aplikasi untuk membuka tautan", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private class Bridge {
         @JavascriptInterface
         public void print(final String jobName) {
@@ -128,6 +144,11 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Gagal membuka penyimpanan", Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            runOnUiThread(() -> openExternal(url));
         }
 
         @JavascriptInterface
