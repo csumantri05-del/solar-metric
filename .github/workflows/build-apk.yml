@@ -121,8 +121,17 @@ jobs:
           path: web
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: web
+
+      # GitHub kadang gagal membaca artefak sesaat setelah diunggah: tunggu lalu coba lagi
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Tunggu sebelum mencoba lagi
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
