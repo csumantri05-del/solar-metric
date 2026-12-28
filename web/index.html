@@ -74,6 +74,9 @@
   .cmp .cur{background:rgba(21,50,130,.07)}
   .cmp button{margin-top:4px;font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-weight:700}
   .chk{display:flex;flex-direction:column;gap:2px}
+  .subh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 6px}
+  .subh:first-of-type{margin-top:4px}
+  .cmp td.bad{color:#b45309;font-weight:700}
   .chk label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:500;padding:7px 2px;border-bottom:1px solid var(--border);text-transform:none;letter-spacing:0;color:inherit;margin:0}
   .chk input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:var(--primary)}
   .yt td.pos{color:var(--primary);font-weight:700}
@@ -640,6 +643,17 @@
       <div class="lg"><span><i style="background:#e8873a"></i>Belum balik modal</span><span><i style="background:#153282"></i>Sudah untung</span></div>
     </div>
 
+    <div data-acc="kepekaan" class="card acc" id="sensCard">
+      <h2>Uji Kepekaan & Horizon</h2>
+      <h4 class="subh">Dari penghematan kotor ke bersih</h4>
+      <table class="ct" id="grossTable"></table>
+      <h4 class="subh">Jika asumsi meleset</h4>
+      <div class="tbl-wrap"><table class="cmp" id="sensTable"></table></div>
+      <h4 class="subh">Panjang analisis</h4>
+      <div class="tbl-wrap"><table class="cmp" id="horizonTable"></table></div>
+      <p class="hint">Semua baris memakai arus kas tahunan yang sama: hanya listrik surya yang terpakai sendiri yang dihitung (Permen ESDM 2/2024), rekening minimum PLN tetap dibayar, kenaikan tarif berbunga majemuk, dan penggantian baterai/inverter masuk ke arus kas pada tahunnya, bukan dikurangkan setelah balik modal.</p>
+    </div>
+
     <div data-acc="arus" class="card acc">
       <h2>Tabel Arus Kas per Tahun</h2>
       <div class="tbl-wrap"><table class="yt"><thead><tr><th>Thn</th><th>Energi (kWh)</th><th>Penghematan</th><th>Biaya</th><th>Kumulatif</th></tr></thead><tbody id="yrTable"></tbody></table></div>
@@ -771,6 +785,7 @@ Pekerjaan instalasi: 1 tahun.</textarea></div>
   </div>
   <div id="pStrBox" style="break-inside:avoid"><h3>Desain String & Kabel</h3><table id="pStr"></table></div>
   <div id="pSurveyBox" style="break-inside:avoid"><h3>Checklist Survei Lokasi</h3><div class="chkp" id="pSurvey"></div><p id="pSurveyNotes" style="white-space:pre-wrap;margin-top:6px"></p></div>
+  <div id="pSensBox" style="break-inside:avoid"><h3>Uji Kepekaan</h3><table id="pSens"></table><table id="pHor" style="margin-top:6px"></table></div>
   <h3>Proyeksi Arus Kas Tahunan</h3>
   <table class="yr"><thead><tr><th>Tahun</th><th>Energi (kWh)</th><th>Tarif (Rp/kWh)</th><th>Penghematan</th><th>Biaya</th><th>Arus Kas Bersih</th><th>Kumulatif</th></tr></thead><tbody id="pYears"></tbody></table>
   <p style="font-size:10px;color:#64748b;margin-top:8px">Estimasi berdasarkan asumsi di atas. Biaya mencakup perawatan tahunan dan penggantian baterai. Tarif PLN mengacu pada tarif non-subsidi November 2026.</p>
@@ -1906,6 +1921,8 @@ function surveyCount(){
   setSum('survei', n+'/'+SURVEY.length);
 }
 function fillReportExtras(){
+  $('pSensBox').hidden=$('sensCard').hidden;
+  if(!$('sensCard').hidden){ $('pSens').innerHTML=$('sensTable').innerHTML; $('pHor').innerHTML=$('horizonTable').innerHTML; }
   const on=new Set(($('surveyChk').value||'').split(',').filter(Boolean).map(Number));
   $('pSurvey').innerHTML=SURVEY.map((t,i)=>`<div>${on.has(i)?'☑':'☐'} ${i+1}. ${t}</div>`).join('');
   $('pSurveyNotes').innerText=$('surveyNotes').value?'Catatan: '+$('surveyNotes').value:'';
@@ -1951,6 +1968,36 @@ function sendWhatsApp(){
   const ph=waNumber($('projPhone').value);
   if(!ph) toast('No. HP klien kosong/tidak valid: pilih kontak di WhatsApp');
   openExternal('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(waText()));
+}
+
+
+/* ===== Uji kepekaan & horizon ===== */
+function renderSensitivity(noCmp){
+  const B=BEP, card=$('sensCard');
+  card.hidden = noCmp || !B.S0 || R.dailyKwh<=0 || R.panelCount<=0;
+  if(card.hidden) return;
+  const Y=B.Y, S=B.S0, by=v=>{ if(v===null) return '> '+Y+' th'; let a=Math.floor(v), m=Math.ceil((v-a)*12); if(m===12){a++;m=0;} return (a?a+' th ':'')+(m||!a?m+' bl':''); };
+  const pct=v=>v===null?'-':fmt(v*100,1)+'%';
+  $('grossTable').innerHTML=
+    `<tr><td>Penghematan kotor ${Y} tahun<small>tagihan sebelum − sesudah PLTS</small></td><td>${rp(S.gross)}</td></tr>`+
+    `<tr><td>− Perawatan<small>${fmt(B.omPct*100,1)}% harga per tahun</small></td><td>${rp(S.omT)}</td></tr>`+
+    (S.battT>0?`<tr><td>− Ganti baterai<small>tiap ${fmt(B.battLife)} tahun</small></td><td>${rp(S.battT)}</td></tr>`:'')+
+    (S.invT>0?`<tr><td>− Ganti inverter<small>tiap ${fmt(B.invLife)} tahun</small></td><td>${rp(S.invT)}</td></tr>`:'')+
+    `<tr><td>− Harga sistem</td><td>${rp(B.invest)}</td></tr>`+
+    `<tr><td><b>Keuntungan bersih</b></td><td><b>${rp(S.cum)}</b></td></tr>`;
+  const cases=[
+    ['Sesuai asumsi',{}],
+    ['Tarif PLN tidak naik',{inc:0}],
+    ['Tarif naik 2× asumsi',{inc:B.inc*2}],
+    ['Produksi −10%',{prodF:0.9}],
+    ['Harga sistem +10%',{costF:1.1}],
+  ];
+  if(B.inc===0) cases.splice(1,2,['Tarif naik 3%/thn',{inc:0.03}]);
+  $('sensTable').innerHTML='<thead><tr><th>Skenario</th><th>Balik modal</th><th>Untung '+Y+' th</th><th>IRR</th></tr></thead><tbody>'+
+    cases.map(([n,o],i)=>{ const x=i?B.simulate(o):S; return `<tr${i?'':' class="cur"'}><td>${n}</td><td${x.bepYears===null?' class="bad"':''}>${by(x.bepYears)}</td><td${x.cum<0?' class="bad"':''}>${rpShort(x.cum)}</td><td>${pct(x.irr)}</td></tr>`; }).join('')+'</tbody>';
+  const hs=[...new Set([10,15,20,25,30].concat([Y]))].sort((a,b)=>a-b).filter(h=>h>=5&&h<=40);
+  $('horizonTable').innerHTML='<thead><tr><th>Dihitung</th><th>Untung bersih</th><th>IRR</th><th>NPV '+fmt(B.disc*100,1)+'%</th></tr></thead><tbody>'+
+    hs.map(h=>{ const x=h===Y?S:B.simulate({years:h}); return `<tr${h===Y?' class="cur"':''}><td>${h} tahun</td><td${x.cum<0?' class="bad"':''}>${rpShort(x.cum)}</td><td>${pct(x.irr)}</td><td>${rpShort(x.npvAt(B.disc))}</td></tr>`; }).join('')+'</tbody>';
 }
 
 /* ===== Analisis Biaya & BEP ===== */
@@ -2011,39 +2058,47 @@ function calcBep(){
   const f1=flow(1);
   const loadYr=R.dailyKwh*365, prodYr1=f1.prod*365;
 
-  const rows=[]; let cum=-invest, bepYears=null;
   const battReplace = cBatt*k*(1+ppnR);                    // dibayar klien dengan harga jual
   const invLife = Math.round(num('invLife',0)), invReplace = cInv*k*(1+ppnR);
   // Rekening minimum PLN pascabayar: 40 jam nyala × kVA × tarif (per bulan)
   const pasca = !OFF && $('plnPay').value==='pasca';
   const va = num('plnVA',0);
   const rmMo1 = pasca && va>0 ? 40*va/1000*tarifEff : 0;
-  for(let y=1;y<=YEARS;y++){
-    const fl=flow(Math.pow(1-deg,y-1));
-    const t=tarifEff*Math.pow(1+inc,y-1);
+  // Simulasi arus kas tahunan; dipakai untuk hasil utama, horizon lain dan uji kepekaan
+  const simulate=(o={})=>{
+  const Yn=o.years||YEARS, incX=o.inc!==undefined?o.inc:inc, pf=o.prodF||1, cf=o.costF||1, inv0=invest*cf;
+  const rows=[]; let cum=-inv0, bepYears=null;
+  for(let y=1;y<=Yn;y++){
+    const fl=flow(Math.pow(1-deg,y-1)*pf);
+    const t=tarifEff*Math.pow(1+incX,y-1);
     // Penghematan nyata = tagihan sebelum − tagihan sesudah (tidak bisa di bawah rekening minimum)
-    const rmYr = rmMo1*12*Math.pow(1+inc,y-1);
+    const rmYr = rmMo1*12*Math.pow(1+incX,y-1);
     const beforeYr = R.dailyKwh*365*t;
     const save = OFF ? fl.used*365*t : Math.max(0, Math.max(beforeYr, rmYr) - Math.max(beforeYr - fl.used*365*t, rmYr));
     // kWh yang benar-benar mengurangi tagihan (Off-Grid: seluruh listrik surya yang terpakai)
     const energy = OFF ? fl.used*365 : (t>0 ? save/t : fl.used*365);
-    const replB=(hasBatt && battLife>0 && y%battLife===0 && y<YEARS) ? battReplace : 0;
-    const replI=(invLife>0 && y%invLife===0 && y<YEARS) ? invReplace : 0;
-    const repl=replB+replI;
-    const cost=invest*omPct+repl;
+    const replB=(hasBatt && battLife>0 && y%battLife===0 && y<Yn) ? battReplace*cf : 0;
+    const replI=(invLife>0 && y%invLife===0 && y<Yn) ? invReplace*cf : 0;
+    const repl=replB+replI, om=inv0*omPct;
+    const cost=om+repl;
     const net=save-cost, prev=cum; cum+=net;
     // BEP = saat modal kembali dan tidak negatif lagi (termasuk setelah ganti baterai)
     if(prev<0 && cum>=0 && net>0) bepYears=(y-1)+(-prev/net);
     else if(cum<0) bepYears=null;
-    rows.push({y,energy,t,save,cost,repl,replB,replI,net,cum});
+    rows.push({y,energy,t,save,cost,om,repl,replB,replI,net,cum});
   }
-  if(bepYears===null && invest<=0) bepYears=0;
+  if(bepYears===null && inv0<=0) bepYears=0;
+  const npvAt=r=>rows.reduce((a,x)=>a+x.net/Math.pow(1+r,x.y), -inv0);
+  let irr=null; { let lo=-0.95, hi=3, flo=npvAt(lo), fhi=npvAt(hi);
+    if(inv0>0 && flo*fhi<0){ for(let i=0;i<100;i++){ const m=(lo+hi)/2, fm=npvAt(m); if(flo*fm<=0){hi=m;fhi=fm;} else {lo=m;flo=fm;} } irr=(lo+hi)/2; } }
+  const sum=k=>rows.reduce((a,x)=>a+x[k],0);
+  return {rows,cum,bepYears,irr,npvAt,inv0,gross:sum('save'),omT:sum('om'),battT:sum('replB'),invT:sum('replI')};
+  };
+  const S0=simulate();
+  const rows=S0.rows, cum=S0.cum, bepYears=S0.bepYears, irr=S0.irr, npvAt=S0.npvAt;
   const save1=rows[0].save, profit=cum, roi=invest>0?profit/invest*100:0;
   // NPV, IRR dan balik modal terdiskonto
-  const npvAt=r=>rows.reduce((a,x)=>a+x.net/Math.pow(1+r,x.y), -invest);
   const npv=npvAt(disc);
-  let irr=null; { let lo=-0.95, hi=3, flo=npvAt(lo), fhi=npvAt(hi);
-    if(invest>0 && flo*fhi<0){ for(let i=0;i<100;i++){ const m=(lo+hi)/2, fm=npvAt(m); if(flo*fm<=0){hi=m;fhi=fm;} else {lo=m;flo=fm;} } irr=(lo+hi)/2; } }
   let dpb=null; { let c=-invest; for(const x of rows){ const d=x.net/Math.pow(1+disc,x.y), prev=c; c+=d;
     if(prev<0 && c>=0 && d>0) dpb=(x.y-1)+(-prev/d); else if(c<0) dpb=null; } }
   // Biaya listrik setara per kWh selama 25 tahun (investasi + perawatan + ganti baterai) ÷ energi terpakai
@@ -2062,7 +2117,7 @@ function calcBep(){
 
   BEP={invest,equip,cPanel,cInv,cBatt,cMat,cBos,hpp,sell,ppnRp,ppnR,clientTotal,gain,gainPct,margin,k,manual:manual>0,
        tarif,tarifEff,inc,deg,omPct,bos,battLife,loadYr,prodYr1,rows,bepYears,save1,profit,roi,
-       Y:YEARS,disc,npv,irr,dpb,billBefore,billAfter,rmMo1,rmBinds,pasca,invLife,coverPct,wasteMo,usedDay:f1.used,OFF,alt,lcoe,cost25,cover25,unmetMo1,unmetMo25};
+       Y:YEARS,disc,npv,irr,dpb,S0,simulate,billBefore,billAfter,rmMo1,rmBinds,pasca,invLife,coverPct,wasteMo,usedDay:f1.used,OFF,alt,lcoe,cost25,cover25,unmetMo1,unmetMo25};
 
   // ---- Tampilan BEP ----
   let bepTxt='-', bepSub='-';
@@ -2075,7 +2130,7 @@ function calcBep(){
     BEP.bepShort=(yy?yy+' th ':'')+(mm||!yy?mm+' bl':'');
     bepTxt=(yy?yy+' <small>tahun</small> ':'')+(mm||!yy?mm+' <small>bulan</small>':'');
     const d=new Date(); d.setMonth(d.getMonth()+Math.ceil(bepYears*12));
-    bepSub='Dari sisi klien · modal kembali sekitar '+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    bepSub='Dari sisi klien · bulan ke-'+Math.ceil(bepYears*12)+', sekitar '+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   }
   BEP.bepTxt=bepTxt.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
   $('resBep').innerHTML=bepTxt; $('resBepSub').innerText=bepSub;
@@ -2099,6 +2154,7 @@ function calcBep(){
   $('chartCard').hidden = noCmp;
   $('resBep').style.fontSize = /\d/.test(BEP.bepTxt) ? '' : '26px';
   $('resProd').innerText='Produksi '+fmt(prodYr1)+' kWh/thn';
+  renderSensitivity(noCmp);
 
   // ---- Dampak ke tagihan / kecukupan energi ----
   const dropPct = billBefore>0 ? (billBefore-billAfter)/billBefore*100 : 0;
