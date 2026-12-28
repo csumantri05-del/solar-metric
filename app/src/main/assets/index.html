@@ -490,7 +490,8 @@
             <option value="custom">Tarif lainnya…</option>
           </select></div></div>
         <div class="grid-only wide-sm"><label>Tarif Listrik</label><div class="ib"><input type="number" inputmode="decimal" id="tarif" value="1444.70" step="0.01"><span>Rp/kWh</span></div></div>
-        <div class="full off-only"><label>Biaya Pembanding, mis. genset (opsional)</label><div class="ib"><input type="number" inputmode="numeric" id="altCost" value="0" placeholder="0 = tidak dibandingkan"><span>Rp/kWh</span></div></div>
+        <div class="full batt-only"><label>Tarif PLN Setara untuk BEP</label><div class="ib"><input type="number" inputmode="decimal" id="eqTarif" placeholder="otomatis"><span>Rp/kWh</span></div></div>
+        <div class="full off-only"><label>Biaya Pembanding, mis. genset (opsional)</label><div class="ib"><input type="number" inputmode="numeric" id="altCost" value="0" placeholder="0 = pakai tarif PLN setara"><span>Rp/kWh</span></div></div>
         <div><label>Kenaikan Tarif</label><div class="ib"><input type="number" inputmode="decimal" id="tarifInc" value="2" step="0.5"><span>%/thn</span></div></div>
         <div class="wide-sm"><label>Harga Panel</label><div class="ib"><input type="number" inputmode="numeric" id="hPanel" value="1800000"><span>Rp/lbr</span></div></div>
         <div class="wide-sm"><label>Harga Inverter</label><div class="ib"><input type="number" inputmode="numeric" id="hInv" value="3000000"><span>Rp/kW</span></div></div>
@@ -635,6 +636,11 @@
       <div class="m"><h4 id="lblRoi">ROI 25 Tahun</h4><div><span class="v" id="resRoi">-</span><span class="u">%</span></div><div class="s" id="resProd">-</div></div>
       <div class="m"><h4>NPV</h4><div><span class="v rp" id="resNpv">-</span></div><div class="s" id="resNpvSub">-</div></div>
       <div class="m"><h4>IRR</h4><div><span class="v" id="resIrr">-</span><span class="u">%</span></div><div class="s" id="resDpb">-</div></div>
+    </div>
+    <div data-acc="carabep" data-open="1" class="card acc" id="howCard">
+      <h2>Cara Hitung BEP</h2>
+      <table class="ct" id="howTable"></table>
+      <p class="hint" id="howNote"></p>
     </div>
     <div class="chart" id="chartCard">
       <h4 id="chartTitle">Arus Kas Kumulatif per Tahun (25 Tahun)</h4>
@@ -1240,7 +1246,7 @@ const FIELDS = ['projClient','projDate','sysVoltage','panelWp','psh','invMargin'
   'city','latIn','lonIn','pshMin','pshBasis','shadePct','tMinNasa','tMaxNasa','nasaInfo',
   'panelArea','spacingPct','roofArea','dayCoverPct','panelManual','dcAcRatio','battModule','peakManual',
   'sVoc','sVmp','sIsc','sImp','sBVoc','sBVmp','sNoct','sFuse','iVdcMax','iMppt','iMpptMin','iMpptMax','iImax','iIscMax',
-  'analysisYears','discountPct','tMinIn','tMaxIn','nSeries','nPar','dcLen','dcArea','dcDropMax','condTemp','acPhase','acKw','acLen','acArea','acDropMax'];
+  'analysisYears','discountPct','eqTarif','tMinIn','tMaxIn','nSeries','nPar','dcLen','dcArea','dcDropMax','condTemp','acPhase','acKw','acLen','acArea','acDropMax'];
 const KEY = 'solarmetric_bsb_v2', KEY_OLD = 'solarmetric_bsb_v1';
 let R = {};
 
@@ -1892,7 +1898,7 @@ function cmpRows(print){
     row('Baterai',x=>x.batt>0?fmt(x.batt,1)+' kWh':'-')+
     row('Harga klien',x=>dash(x)?'isi perangkat':'<b>'+rpShort(x.total)+'</b>')+
     row('Tagihan PLN setelah / bln',x=>x.OFF?'tanpa PLN':rpShort(x.billAfter))+
-    row('Hemat / bulan',x=>x.noCmp||dash(x)?'-':rpShort(x.saveMo))+
+    row('Hemat / bulan<small>Hybrid & Off-Grid: setara tagihan PLN</small>',x=>x.noCmp||dash(x)?'-':rpShort(x.saveMo))+
     row('Balik modal',x=>x.noCmp||dash(x)?'-':String(x.bepTxt).replace(/<[^>]+>/g,''))+
     (print?'':row('NPV',x=>x.noCmp||dash(x)?'-':rpShort(x.npv))+row('IRR',x=>x.noCmp||dash(x)||x.irr===null?'-':fmt(x.irr*100,1)+'%'))+
     row('Dipenuhi surya',x=>dash(x)?'-':fmt(x.cover,0)+'%')+
@@ -2000,6 +2006,38 @@ function renderSensitivity(noCmp){
     hs.map(h=>{ const x=h===Y?S:B.simulate({years:h}); return `<tr${h===Y?' class="cur"':''}><td>${h} tahun</td><td${x.cum<0?' class="bad"':''}>${rpShort(x.cum)}</td><td>${pct(x.irr)}</td><td>${rpShort(x.npvAt(B.disc))}</td></tr>`; }).join('')+'</tbody>';
 }
 
+
+/* ===== Penjelasan langkah BEP ===== */
+function renderHowBep(){
+  const B=BEP, card=$('howCard');
+  card.hidden = !(R.dailyKwh>0 && R.panelCount>0 && B.invest>0);
+  if(card.hidden) return;
+  const sys=R.offgrid?'Off-Grid':'Hybrid', yt=v=>{ if(v===null||!isFinite(v)) return '-'; let a=Math.floor(v), m=Math.ceil((v-a)*12); if(m===12){a++;m=0;} return (a?a+' tahun ':'')+(m||!a?m+' bulan':''); };
+  const step=(n,a,sub,b)=>`<tr><td><b>${n}.</b> ${a}${sub?'<small>'+sub+'</small>':''}</td><td>${b}</td></tr>`;
+  if(B.useSimple){
+    $('howTable').innerHTML=
+      step(1,'Daya inverter → golongan PLN setara', fmt(Math.ceil(R.invCap))+' W dianggap pasang PLN '+fmt(B.EQ.va)+' VA ('+B.EQ.gol+')', fmt(B.EQ.va)+' VA')+
+      step(2,'Tarif PLN per kWh', num('eqTarif',0)>0?'diisi manual di tab Harga':'tarif rumah tangga golongan '+B.EQ.gol, 'Rp '+fmt(B.eqT,2))+
+      step(3,'Listrik yang dipasok PLTS', fmt(B.usedDay,1)+' kWh/hari × 365 ÷ 12', fmt(B.kwhMo)+' kWh/bln')+
+      step(4,'Tagihan PLN setara', fmt(B.kwhMo)+' kWh × Rp '+fmt(B.eqT,2), rp(B.save1/12)+'/bln')+
+      step(5,'Setahun', rp(B.save1/12)+' × 12', rp(B.save1))+
+      step(6,'Total investasi', 'harga ke klien'+(B.ppnR>0?' termasuk PPN':''), rp(B.invest))+
+      `<tr><td><b>BEP = ${rpShort(B.invest)} ÷ ${rpShort(B.save1)}</b></td><td><b>${fmt(B.bepYears,1)} tahun</b><br><small>${yt(B.bepYears)}</small></td></tr>`;
+    $('howNote').innerText='BEP sederhana '+sys+': biaya PLTS dibandingkan dengan membayar listrik yang sama ke PLN. Belum termasuk kenaikan tarif, penurunan produksi panel, perawatan, dan ganti baterai/inverter. '+
+      'Hitungan lengkap dengan semua faktor itu: '+(B.bepFull===null?'modal belum kembali dalam '+B.Y+' tahun':'balik modal '+yt(B.bepFull))+' (lihat grafik dan Uji Kepekaan).';
+  } else {
+    const polos = B.save1>0 ? B.invest/B.save1 : null;
+    $('howTable').innerHTML=
+      step(1,'Tagihan PLN sekarang','',rp(B.billBefore)+'/bln')+
+      step(2,'Tagihan setelah PLTS','listrik surya yang terpakai sendiri mengurangi tagihan',rp(B.billAfter)+'/bln')+
+      step(3,'Hemat per tahun',rp(B.save1/12)+' × 12',rp(B.save1))+
+      step(4,'Total investasi','harga ke klien'+(B.ppnR>0?' termasuk PPN':''),rp(B.invest))+
+      step(5,'BEP polos', rpShort(B.invest)+' ÷ '+rpShort(B.save1), yt(polos))+
+      `<tr><td><b>BEP dipakai</b><small>+ tarif naik ${fmt(B.inc*100,1)}%/thn, degradasi ${fmt(B.deg*100,1)}%/thn, perawatan ${fmt(B.omPct*100,1)}%/thn${B.invLife>0?', ganti inverter tiap '+B.invLife+' th':''}</small></td><td><b>${yt(B.bepYears)}</b></td></tr>`;
+    $('howNote').innerText='On-Grid: BEP dihitung dari selisih tagihan PLN sebelum dan sesudah PLTS. Listrik yang terbuang/masuk ke PLN tidak dihitung (Permen ESDM 2/2024).';
+  }
+}
+
 /* ===== Analisis Biaya & BEP ===== */
 function syncGol(){
   const t=parseFloat($('tarif').value), cur=$('tarifGol').value;
@@ -2017,11 +2055,21 @@ function rpShort(v){
 const num = (id, d=0) => { const v=parseFloat($(id).value); return isNaN(v)?d:v; };
 let BEP = null;
 
+// Golongan daya PLN dan tarif rumah tangga nonsubsidi (berlaku 2026, Permen ESDM 7/2024; tidak naik sepanjang 2026)
+const PLN_VA=[900,1300,2200,3500,4400,5500,6600,7700,10600,11000,13200,16500,22000,23000,33000,41500,53000,66000,82500,105000,131000,147000,164000,197000];
+function plnEquiv(w){
+  const va=PLN_VA.find(v=>v>=w-1e-6)||Math.ceil(w/1000)*1000;
+  const t=va<=900?1352:va<=2200?1444.70:1699.53, gol=va<=2200?'R-1':va<=5500?'R-2':'R-3';
+  return {va,t,gol};
+}
 function calcBep(){
   const YEARS=Math.min(40,Math.max(5,Math.round(num('analysisYears',25))||25));
   const disc=num('discountPct',0)/100;
   const tarif=num('tarif',0), inc=num('tarifInc',0)/100, deg=num('degPct',0)/100;
-  const OFF=R.offgrid, alt=num('altCost',0);
+  const OFF=R.offgrid, hasBattX=R.backupHours>0, useSimple=OFF||hasBattX;
+  const EQ=plnEquiv(R.invCap), eqT=num('eqTarif',0)>0?num('eqTarif',0):EQ.t;
+  $('eqTarif').placeholder='otomatis '+fmt(EQ.t,2)+' ('+fmt(EQ.va)+' VA)';
+  const altIn=num('altCost',0), alt=altIn>0?altIn:eqT;
   const ppj=OFF?0:(R.ppj||0), tarifEff = OFF ? alt : tarif*(1+ppj);   // Off-Grid: pembanding = biaya genset/lainnya
   const omPct=num('omPct',0)/100, bos=num('bosKwp',0), battLife=Math.round(num('battLife',0));
   const hasBatt=R.backupHours>0;
@@ -2095,8 +2143,13 @@ function calcBep(){
   return {rows,cum,bepYears,irr,npvAt,inv0,gross:sum('save'),omT:sum('om'),battT:sum('replB'),invT:sum('replI')};
   };
   const S0=simulate();
-  const rows=S0.rows, cum=S0.cum, bepYears=S0.bepYears, irr=S0.irr, npvAt=S0.npvAt;
-  const save1=rows[0].save, profit=cum, roi=invest>0?profit/invest*100:0;
+  const rows=S0.rows, cum=S0.cum, bepFull=S0.bepYears, irr=S0.irr, npvAt=S0.npvAt;
+  const save1Full=rows[0].save, profit=cum, roi=invest>0?profit/invest*100:0;
+  // BEP sederhana Hybrid/Off-Grid: investasi ÷ (listrik dari PLTS × tarif PLN setara daya inverter)
+  const kwhMo=f1.used*365/12, simpleSaveYr=f1.used*365*eqT;
+  const simpleBep = simpleSaveYr>0 ? invest/simpleSaveYr : null;
+  const save1 = useSimple ? simpleSaveYr : save1Full;
+  const bepYears = useSimple ? simpleBep : bepFull;
   // NPV, IRR dan balik modal terdiskonto
   const npv=npvAt(disc);
   let dpb=null; { let c=-invest; for(const x of rows){ const d=x.net/Math.pow(1+disc,x.y), prev=c; c+=d;
@@ -2110,13 +2163,13 @@ function calcBep(){
 
   // Tagihan sebelum & sesudah (bulan pertama)
   const billBefore = OFF ? R.dailyKwh*365/12*tarifEff : Math.max(R.billMode ? num('billRp',0) : R.dailyKwh*365/12*tarifEff, rmMo1);
-  const billAfter = Math.max(rmMo1, billBefore - save1/12);
+  const billAfter = Math.max(rmMo1, billBefore - save1Full/12);
   const rmBinds = rmMo1>0 && billAfter <= rmMo1+1;
   const coverPct = R.dailyKwh>0 ? f1.used/R.dailyKwh*100 : 0;
   const wasteMo = f1.waste*365/12;
 
   BEP={invest,equip,cPanel,cInv,cBatt,cMat,cBos,hpp,sell,ppnRp,ppnR,clientTotal,gain,gainPct,margin,k,manual:manual>0,
-       tarif,tarifEff,inc,deg,omPct,bos,battLife,loadYr,prodYr1,rows,bepYears,save1,profit,roi,
+       tarif,tarifEff,inc,deg,omPct,bos,battLife,loadYr,prodYr1,rows,bepYears,bepFull,save1,save1Full,useSimple,EQ,eqT,kwhMo,simpleSaveYr,altIn,profit,roi,
        Y:YEARS,disc,npv,irr,dpb,S0,simulate,billBefore,billAfter,rmMo1,rmBinds,pasca,invLife,coverPct,wasteMo,usedDay:f1.used,OFF,alt,lcoe,cost25,cover25,unmetMo1,unmetMo25};
 
   // ---- Tampilan BEP ----
@@ -2125,19 +2178,20 @@ function calcBep(){
   else if(R.dailyKwh<=0 || tarifEff<=0){ bepTxt='-'; bepSub='Isi beban dan tarif listrik untuk menghitung BEP'; }
   else if(R.panelCount<=0){ bepTxt='-'; bepSub='Tidak ada beban yang bisa dilayani panel. Tambahkan baterai atau beban siang.'; }
   else if(bepYears===null){ bepTxt='> '+YEARS+' <small>tahun</small>'; bepSub='Modal belum kembali dalam '+YEARS+' tahun'; }
+  else if(useSimple && bepYears>60){ bepTxt='> 60 <small>tahun</small>'; bepSub='Investasi terlalu besar dibanding tagihan PLN setara'; }
   else {
     let yy=Math.floor(bepYears), mm=Math.ceil((bepYears-yy)*12); if(mm===12){yy++;mm=0;}
     BEP.bepShort=(yy?yy+' th ':'')+(mm||!yy?mm+' bl':'');
     bepTxt=(yy?yy+' <small>tahun</small> ':'')+(mm||!yy?mm+' <small>bulan</small>':'');
     const d=new Date(); d.setMonth(d.getMonth()+Math.ceil(bepYears*12));
-    bepSub='Dari sisi klien · bulan ke-'+Math.ceil(bepYears*12)+', sekitar '+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    bepSub=(useSimple?'Investasi ÷ tagihan PLN setara':'Dari sisi klien')+' · bulan ke-'+Math.ceil(bepYears*12)+', sekitar '+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   }
   BEP.bepTxt=bepTxt.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
   $('resBep').innerHTML=bepTxt; $('resBepSub').innerText=bepSub;
   $('resInvest').innerText=rpShort(clientTotal);
   $('resInvestSub').innerText=(ppnR>0?'Termasuk PPN '+fmt(ppnR*100,1)+'% · ':'')+rpShort(clientTotal/Math.max(R.installedKw,0.001))+'/kWp';
   const noCmp = OFF && alt<=0;
-  $('lblSave').innerText = noCmp ? 'Biaya Listrik per kWh' : OFF ? 'Hemat vs Pembanding / Bulan' : 'Hemat Listrik / Bulan';
+  $('lblSave').innerText = noCmp ? 'Biaya Listrik per kWh' : useSimple ? 'Tagihan PLN Setara / Bulan' : 'Hemat Listrik / Bulan';
   $('resSaveMo').innerText = noCmp ? rp(lcoe) : rpShort(save1/12);
   $('resSaveYr').innerText = noCmp ? 'rata-rata selama '+YEARS+' tahun' : rpShort(save1)+' / tahun';
   $('lblProfit').innerText = noCmp ? 'Total Biaya '+YEARS+' Tahun' : 'Keuntungan '+YEARS+' Tahun';
@@ -2155,6 +2209,7 @@ function calcBep(){
   $('resBep').style.fontSize = /\d/.test(BEP.bepTxt) ? '' : '26px';
   $('resProd').innerText='Produksi '+fmt(prodYr1)+' kWh/thn';
   renderSensitivity(noCmp);
+  renderHowBep();
 
   // ---- Dampak ke tagihan / kecukupan energi ----
   const dropPct = billBefore>0 ? (billBefore-billAfter)/billBefore*100 : 0;
@@ -2324,14 +2379,15 @@ function fillOffer(){
     ['Dipenuhi tenaga surya', fmt(B.coverPct,0)+'% (tahun ke-'+B.Y+': '+fmt(B.cover25,0)+'%)'],
     ['Cadangan saat mendung', fmt(R.autonomy,1)+' hari'],
     ['Biaya listrik setara selama '+B.Y+' tahun', rp(B.lcoe)+' per kWh'],
-    ...(B.alt>0?[['Penghematan dibanding sumber listrik lain', rp(B.save1/12)+' per bulan'],['Perkiraan balik modal', B.bepTxt]]:[])
+    [B.altIn>0?'Penghematan dibanding sumber listrik lain':'Setara tagihan PLN '+fmt(B.EQ.va)+' VA', rp(B.save1/12)+' per bulan'],
+    ['Perkiraan balik modal', B.bepTxt]
   ].map(([a,b])=>`<tr><th style="width:42%">${a}</th><td>${esc(b)}</td></tr>`).join('');
   else $('oBenefit').innerHTML=[
     ['Tagihan PLN sekarang', rp(B.billBefore)+' per bulan'],
     ['Perkiraan tagihan setelah PLTS', rp(B.billAfter)+' per bulan'],
-    ['Perkiraan penghematan', rp(B.save1/12)+' per bulan ('+rp(B.save1)+' per tahun)'],
+    B.useSimple ? ['Listrik dari PLTS setara tagihan PLN', rp(B.save1/12)+' per bulan ('+fmt(B.kwhMo)+' kWh × Rp '+fmt(B.eqT,2)+')'] : ['Perkiraan penghematan', rp(B.save1/12)+' per bulan ('+rp(B.save1)+' per tahun)'],
     ['Perkiraan balik modal', B.bepTxt],
-    ['Perkiraan penghematan bersih '+B.Y+' tahun', rp(B.profit)]
+    B.useSimple ? ['Nilai listrik PLTS '+B.Y+' tahun', rp(B.save1*B.Y)+' (tarif tetap, sebelum biaya ganti baterai)'] : ['Perkiraan penghematan bersih '+B.Y+' tahun', rp(B.profit)]
   ].map(([a,b])=>`<tr><th style="width:42%">${a}</th><td>${esc(b)}</td></tr>`).join('');
   $('oTerms').innerText=$('offerTerms').value||'-';
   $('oWarranty').innerText=$('offerWarranty').value||'-';
@@ -2391,8 +2447,8 @@ function drawChart(target){
     if(r.y===1||r.y%5===0) g+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#64748b">${r.y}</text>`;
   });
   let mark='';
-  if(BEP.bepYears!==null && BEP.bepYears>0 && BEP.bepYears<=n){
-    const bx=padL+BEP.bepYears*bw;
+  if(BEP.bepFull!==null && BEP.bepFull>0 && BEP.bepFull<=n){
+    const bx=padL+BEP.bepFull*bw;
     const anchor=bx>W*0.75?'end':'start', tx=anchor==='end'?bx-5:bx+5;
     mark=`<line x1="${bx.toFixed(1)}" x2="${bx.toFixed(1)}" y1="${padT}" y2="${H-padB}" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 3"/>`+
          `<text x="${tx.toFixed(1)}" y="${padT+10}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#1e293b">BEP ${(BEP.bepShort||'').trim()}</text>`;
@@ -2506,11 +2562,13 @@ Baterai     : ${R.backupHours>0 ? fmt(Math.ceil(R.battAh))+' Ah @ '+R.sysV+'V (�
 ${BEP.OFF ? `ANALISIS BIAYA (OFF-GRID)
 Harga klien : ${rp(BEP.clientTotal)}${BEP.ppnR>0?' (termasuk PPN '+fmt(BEP.ppnR*100,1)+'%)':''}
 Kecukupan   : ${fmt(BEP.coverPct,0)}% (tahun ke-${BEP.Y}: ${fmt(BEP.cover25,0)}%), cadangan ${fmt(R.autonomy,1)} hari mendung
-Biaya/kWh   : ${rp(BEP.lcoe)} (rata-rata ${BEP.Y} tahun)${BEP.alt>0?'\nBEP vs pembanding '+rp(BEP.alt)+'/kWh: '+BEP.bepTxt:''}` :
+Biaya/kWh   : ${rp(BEP.lcoe)} (rata-rata ${BEP.Y} tahun)
+Setara PLN  : ${rp(BEP.save1/12)}/bulan (${fmt(BEP.kwhMo)} kWh × ${rp(BEP.eqT)})
+BEP         : ${BEP.bepTxt} (investasi ÷ tagihan PLN setara)` :
 `ANALISIS BEP
 Harga klien : ${rp(BEP.clientTotal)}${BEP.ppnR>0?' (termasuk PPN '+fmt(BEP.ppnR*100,1)+'%)':''}
 Tagihan PLN : ${rp(BEP.billBefore)} → ${rp(BEP.billAfter)} per bulan
-Hemat/bulan : ${rp(BEP.save1/12)} (tarif ${rp(BEP.tarif)}/kWh, sesuai Permen ESDM 2/2024)
+${BEP.useSimple?`Setara PLN  : ${rp(BEP.save1/12)}/bulan (${fmt(BEP.kwhMo)} kWh × ${rp(BEP.eqT)})`:`Hemat/bulan : ${rp(BEP.save1/12)} (tarif ${rp(BEP.tarif)}/kWh, sesuai Permen ESDM 2/2024)`}
 BEP         : ${BEP.bepTxt}
 Untung ${BEP.Y} th: ${rp(BEP.profit)} (ROI ${fmt(BEP.roi,0)}%)
 NPV ${fmt(BEP.disc*100,1)}% : ${rp(BEP.npv)}${BEP.irr!==null?' · IRR '+fmt(BEP.irr*100,1)+'%':''}`}`;
